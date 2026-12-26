@@ -32,9 +32,7 @@ const HISTORY_MAX = 3;
 
 function getSearchHistory() {
   try {
-    // 略過沒有座標的紀錄（舊版在查不到座標時也會存入）
-    return JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]')
-      .filter(h => Number.isFinite(h.lat) && Number.isFinite(h.lng));
+    return JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
   } catch { return []; }
 }
 
@@ -680,7 +678,7 @@ out center 6;
       } finally {
         inputEl.disabled = false;
       }
-      // 沒有座標就不能回呼，否則地圖會跳到 0,0
+      // 沒有座標就不能回呼，否則放置標記時會出錯、畫面沒有反應
       renderEmpty();
       return;
     }

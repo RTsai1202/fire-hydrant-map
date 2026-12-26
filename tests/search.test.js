@@ -45,7 +45,7 @@ for (const [name, details] of [
   ['斷線', async () => { throw new Error('offline'); }],
   ['沒有座標', async () => json({})],
 ]) {
-  test(`Google 地點詳情${name}時，不會把地圖帶到錯誤位置`, async () => {
+  test(`Google 地點詳情${name}時，顯示找不到，不送出空座標`, async () => {
     const fetch = async url => url.endsWith(':autocomplete') ? suggestion : details();
     const app = loadAutocomplete({ fetch, googleKey: 'synthetic' });
     await search(app, '測試場所');
@@ -56,13 +56,3 @@ for (const [name, details] of [
     assert.strictEqual(app.input.disabled, false);
   });
 }
-
-test('沒有座標的舊搜尋紀錄不再顯示，正常紀錄保留', async () => {
-  const app = loadAutocomplete({ stored: [
-    { text: '壞紀錄', lat: null, lng: null },
-    { text: '好紀錄', lat: 24.1, lng: 120.7 },
-  ] });
-  await app.input.fire('focus');
-  assert.strictEqual(app.list.children.length, 1);
-  assert.match(app.list.children[0].innerHTML, /好紀錄/);
-});

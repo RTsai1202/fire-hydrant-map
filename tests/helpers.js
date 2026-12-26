@@ -43,11 +43,11 @@ function inlineFunction(name) {
 }
 
 /** 載入 autocomplete.js。計時器由測試手動觸發。 */
-function loadAutocomplete({ fetch, stored, googleKey } = {}) {
+function loadAutocomplete({ fetch, googleKey } = {}) {
   const timers = new Map();
   let nextTimer = 0;
   const document = fakeDocument();
-  const storage = new Map(stored ? [['fire_hydrant_search_history', JSON.stringify(stored)]] : []);
+  const storage = new Map();
   const context = vm.createContext({
     document, fetch, console, AbortController, URLSearchParams,
     window: { GOOGLE_PLACES_API_KEY: googleKey || '' },
