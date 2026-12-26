@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>臺中市 消防栓位置地圖</title>
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" integrity="sha384-pmjIAcz2bAn0xukfxADbZIb3t8oRT9Sv0rvO+BR5Csr6Dhqq+nZs59P0pPKQJkEV" crossorigin="anonymous" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" integrity="sha384-wgw+aLYNQ7dlhK47ZPK7FRACiq7ROZwgFNg0m04avm4CaXS+Z9Y7nMu8yNjBKYC+" crossorigin="anonymous" />
   <link rel="stylesheet" href="css/autocomplete.css" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -814,8 +814,8 @@
 
 <div id="sync-info"></div>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" integrity="sha384-eXVCORTRlv4FUUgS/xmOyr66XBVraen8ATNLMESp92FKXLAMiKkerixTiBvXriZr" crossorigin="anonymous"></script>
 <script src="js/autocomplete.js"></script>
 <script src="js/basemap-config.js"></script>
 <script>
@@ -952,6 +952,15 @@ fetch(DATA_URL)
 const SKIP_KEYS = new Set(['name', 'Name', 'description', 'styleUrl',
   'styleHash', 'styleMapHash', 'stroke', 'fill', 'fill-opacity', 'stroke-width', '_source']);
 
+// 資料放進 innerHTML 前先轉成純文字
+function escapeHtml(value) {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
 function showInfo(feature, latlng) {
   const p = feature.properties || {};
   const title = p.name || p['消防栓編號'] || '消防栓';
@@ -962,7 +971,7 @@ function showInfo(feature, latlng) {
   let html = '';
   Object.entries(p).forEach(([k, v]) => {
     if (SKIP_KEYS.has(k) || !v || !String(v).trim()) return;
-    html += `<div class="row"><span class="lbl">${k}</span><span class="val">${v}</span></div>`;
+    html += `<div class="row"><span class="lbl">${escapeHtml(k)}</span><span class="val">${escapeHtml(v)}</span></div>`;
   });
   html += `<div class="row"><span class="lbl">座標</span><span class="val">${lat.toFixed(6)}, ${lng.toFixed(6)}</span></div>`;
   document.getElementById('info-body').innerHTML = html;
@@ -1185,7 +1194,7 @@ function showNearby(lat, lng) {
       <div class="nearby-item ${distClass}" onclick="flyTo(${i})">
         <div class="nearby-name">
           <img src="img/hydrant-${item.type}.svg" class="nearby-type-icon" alt="${typeLabel}">
-          ${i+1}. ${name}
+          ${i+1}. ${escapeHtml(name)}
         </div>
         <div class="nearby-meta">
           <span class="nearby-type-label">${typeLabel}</span>📏 ${dm}
@@ -1342,6 +1351,12 @@ function locateMe() {
   if (watchId !== null && userLatLng) {
     map.flyTo(userLatLng, Math.max(map.getZoom(), 17), { duration: 0.8 });
     showStatus('已置中到目前位置', 2000);
+    return;
+  }
+
+  // 還在等第一次定位：不要再開第二個追蹤（舊的會停不掉）
+  if (watchId !== null) {
+    showStatus('定位中…', 0);
     return;
   }
 
