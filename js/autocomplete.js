@@ -431,9 +431,11 @@ out center 6;
 
   async function fetchResults(rawQuery) {
     if (currentAbortController) currentAbortController.abort();
-    currentAbortController = new AbortController();
-    const { signal } = currentAbortController;
-    const timeoutId = setTimeout(() => currentAbortController.abort(), 8000);
+    const controller = new AbortController();
+    currentAbortController = controller;
+    const { signal } = controller;
+    let timedOut = false;
+    const timeoutId = setTimeout(() => { timedOut = true; controller.abort(); }, 8000);
 
     try {
       const query = normalizeQuery(rawQuery);
@@ -491,6 +493,10 @@ out center 6;
 
       return results;
 
+    } catch (e) {
+      // 逾時要讓畫面顯示結果；只有被新搜尋取代的中止才靜默
+      if (timedOut) throw new Error('search timeout');
+      throw e;
     } finally {
       clearTimeout(timeoutId);
     }
