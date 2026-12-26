@@ -1345,6 +1345,12 @@ function locateMe() {
     return;
   }
 
+  // 還在等第一次定位：不要再開第二個追蹤（舊的會停不掉）
+  if (watchId !== null) {
+    showStatus('定位中…', 0);
+    return;
+  }
+
   showStatus('定位中…', 0);
   let firstFix = true;
 
